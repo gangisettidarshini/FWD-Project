@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lost Souls – App</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal: #2dd4a7;
+    --teal-dark: #1ab889;
+    --teal-glow: rgba(45,212,167,0.25);
+    --teal-dim: rgba(45,212,167,0.12);
+    --red: #e05252;
+    --red-dark: #c84040;
+    --nav-h: 66px;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --transition: 0.28s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-theme="dark"] {
+    --bg: #0e1012;
+    --bg2: #131618;
+    --bg-card: rgba(22,26,30,0.95);
+    --text: #eef2f7;
+    --muted: #7a8898;
+    --border: rgba(255,255,255,0.08);
+    --input-bg: rgba(255,255,255,0.06);
+    --input-border: rgba(255,255,255,0.11);
+    --nav-bg: rgba(14,16,18,0.92);
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  [data-theme="light"] {
+    --bg: #f1f4f8;
+    --bg2: #e8ecf1;
+    --bg-card: rgba(255,255,255,0.97);
+    --text: #111827;
+    --muted: #6b7280;
+    --border: rgba(0,0,0,0.09);
+    --input-bg: rgba(0,0,0,0.04);
+    --input-border: rgba(0,0,0,0.11);
+    --nav-bg: rgba(241,244,248,0.95);
+    --shadow: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  /* Page BG hero image */
+  .page-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1800&q=80') center/cover;
+    transition: opacity var(--transition);
+  }
+  [data-theme="dark"] .page-bg { opacity: 0.07; }
+  [data-theme="light"] .page-bg { opacity: 0.06; }
+
+  /* ── AUTH SCREEN ── */
+  #authScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 2rem; position: relative;
+  }
+  #authScreen::before {
+    content: ''; position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1800&q=80') center/cover;
+  }
+  #authScreen::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(8,10,12,0.72); backdrop-filter: blur(3px);
+  }
+  .auth-box {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr 1fr;
+    max-width: 980px; width: 100%;
+    border-radius: 22px; overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+  }
+  .auth-left {
+    background: rgba(18,22,26,0.85); backdrop-filter: blur(24px);
+    padding: 4rem 3.2rem; display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid rgba(255,255,255,0.07);
+  }
+  .auth-logo { font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 900; color: #fff; margin-bottom: 2rem; }
+  .auth-logo em { color: var(--teal); font-style: italic; }
+  .auth-left p { color: rgba(255,255,255,0.6); line-height: 1.75; font-size: 0.95rem; margin-bottom: 1rem; }
+  .auth-stat { display: flex; gap: 2rem; margin-top: 2rem; }
+  .auth-stat-item strong { display: block; font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--teal); }
+  .auth-stat-item span { font-size: 0.72rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.07em; }
+  .auth-right {
+    background: rgba(14,16,18,0.95); backdrop-filter: blur(24px);
+    padding: 3.2rem 2.8rem;
+  }
+  .auth-tabs { display: flex; gap: 2rem; margin-bottom: 2.2rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0; }
+  .auth-tab {
+    background: none; border: none; cursor: pointer; font-family: inherit;
+    font-size: 0.98rem; font-weight: 600; color: rgba(255,255,255,0.4);
+    padding-bottom: 0.8rem; border-bottom: 2px solid transparent;
+    transition: all var(--transition); margin-bottom: -1px;
+  }
+  .auth-tab.active { color: #fff; border-bottom-color: var(--teal); }
+  .auth-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--teal); margin-bottom: 1.8rem; }
+  .auth-form { display: none; flex-direction: column; gap: 0.9rem; }
+  .auth-form.active { display: flex; }
+  .auth-input {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-sm); padding: 0.88rem 1rem;
+    color: #fff; font-family: inherit; font-size: 0.92rem; outline: none;
+    transition: border-color var(--transition); width: 100%;
+  }
+  .auth-input::placeholder { color: rgba(255,255,255,0.35); }
+  .auth-input:focus { border-color: var(--teal); background: rgba(45,212,167,0.05); }
+  .auth-btn {
+    background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+    border: none; border-radius: var(--radius-sm); padding: 0.95rem;
+    color: #051a12; font-family: inherit; font-size: 0.98rem; font-weight: 800;
+    cursor: pointer; transition: all var(--transition); margin-top: 0.3rem; letter-spacing: 0.01em;
+  }
+  .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px var(--teal-glow); }
+  .auth-hint { text-align: center; font-size: 0.78rem; color: rgba(255,255,255,0.3); margin-top: 0.4rem; }
+  .auth-back { text-align: center; margin-top: 1rem; }
+  .auth-back a { color: var(--teal); font-size: 0.82rem; text-decoration: none; opacity: 0.7; transition: opacity 0.2s; }
+  .auth-back a:hover { opacity: 1; }
+
+  /* ── THEME BTN (auth) ── */
+  #authThemeBtn {
+    position: fixed; top: 20px; right: 24px; z-index: 9999;
+    background: rgba(45,212,167,0.12); border: 1px solid rgba(45,212,167,0.25);
+    border-radius: 999px; padding: 7px 16px; cursor: pointer;
+    font-size: 0.82rem; color: var(--teal); font-weight: 600;
+    display: flex; align-items: center; gap: 8px; backdrop-filter: blur(8px);
+    transition: all var(--transition);
+  }
+  #authThemeBtn:hover { background: rgba(45,212,167,0.22); }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    height: var(--nav-h); padding: 0 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--nav-bg); backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    transition: background var(--transition);
+  }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; color: var(--text); cursor: pointer; }
+  .nav-logo em { color: var(--teal); font-style: italic; }
+  .nav-links { display: flex; gap: 0.2rem; list-style: none; }
+  .nav-links a {
+    display: block; color: var(--muted); font-size: 0.875rem; font-weight: 500;
+    text-decoration: none; cursor: pointer; padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-sm); transition: all var(--transition);
+  }
+  .nav-links a:hover { color: var(--text); background: var(--input-bg); }
+  .nav-links a.active { color: var(--teal); background: var(--teal-dim); }
+  .nav-right { display: flex; align-items: center; gap: 0.8rem; }
+  .nav-user { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+  .nav-user span { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.82rem; color: #051a12; flex-shrink: 0;
+  }
+  .theme-btn {
+    width: 34px; height: 34px; border: 1px solid var(--border); background: var(--input-bg);
+    border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; color: var(--muted); transition: all var(--transition);
+  }
+  .theme-btn:hover { color: var(--teal); border-color: var(--teal); }
+
+  /* ── APP SHELL ── */
+  #app { display: none; }
+  .page-content { padding-top: var(--nav-h); min-height: 100vh; position: relative; z-index: 1; }
+  .inner-page { display: none; }
+  .inner-page.active { display: block; }
+
+  /* ── COMMON FORM STYLES ── */
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+  .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .form-group label .req { color: var(--red); }
+  .form-input {
+    background: var(--input-bg); border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm); padding: 0.78rem 1rem;
+    color: var(--text); font-family: inherit; font-size: 0.9rem;
+    outline: none; transition: all var(--transition); width: 100%;
+  }
+  .form-input::placeholder { color: var(--muted); opacity: 0.6; }
+  .form-input:focus { border-color: var(--teal); background: var(--teal-dim); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-textarea {
+    background: var(--input-bg); border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm); padding: 0.78rem 1rem;
+    color: var(--text); font-family: inherit; font-size: 0.9rem;
+    outline: none; transition: all var(--transition); width: 100%;
+    resize: vertical; min-height: 90px;
+  }
+  .form-textarea:focus { border-color: var(--teal); }
+  .form-select {
+    background: var(--input-bg); border: 1px solid var(--input-border);
+    border-radius: var(--radius-sm); padding: 0.78rem 1rem;
+    color: var(--text); font-family: inherit; font-size: 0.9rem;
+    outline: none; transition: border-color var(--transition); width: 100%; cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%237a8898' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 1rem center;
+  }
+  .form-select:focus { border-color: var(--teal); }
+  .section-divider { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); color: var(--text); }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+    border: none; border-radius: var(--radius-sm); padding: 0.9rem 1.5rem;
+    color: #051a12; font-family: inherit; font-size: 0.95rem; font-weight: 800;
+    cursor: pointer; transition: all var(--transition); display: block; width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px var(--teal-glow); }
+  .btn-danger {
+    background: linear-gradient(135deg, var(--red-dark), var(--red));
+    border: none; border-radius: var(--radius-sm); padding: 0.9rem 1.5rem;
+    color: #fff; font-family: inherit; font-size: 0.95rem; font-weight: 800;
+    cursor: pointer; transition: all var(--transition);
+  }
+  .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(224,82,82,0.35); }
+  .btn-ghost {
+    background: var(--input-bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 0.9rem 1.5rem;
+    color: var(--text); font-family: inherit; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: all var(--transition);
+  }
+  .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* Card wrapper */
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed var(--input-border); border-radius: var(--radius-sm);
+    padding: 2.8rem 1rem; text-align: center; cursor: pointer;
+    transition: all var(--transition);
+  }
+  .upload-zone:hover { border-color: var(--teal); background: var(--teal-dim); }
+  .upload-zone .upload-icon { font-size: 2.4rem; color: var(--teal); margin-bottom: 0.7rem; opacity: 0.7; }
+  .upload-zone strong { display: block; font-size: 0.92rem; margin-bottom: 0.3rem; }
+  .upload-zone span { font-size: 0.78rem; color: var(--muted); }
+
+  /* Toggle switch */
+  .toggle { width: 48px; height: 26px; background: rgba(255,255,255,0.1); border-radius: 999px; cursor: pointer; position: relative; transition: background var(--transition); flex-shrink: 0; }
+  .toggle.on { background: var(--teal); }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: transform var(--transition); }
+  .toggle.on::after { transform: translateX(22px); }
+
+  /* Privacy box */
+  .privacy-box {
+    background: var(--teal-dim); border: 1px solid rgba(45,212,167,0.18);
+    border-radius: var(--radius-sm); padding: 1rem 1.2rem;
+    display: flex; align-items: flex-start; gap: 0.8rem;
+  }
+  .privacy-box input[type=checkbox] { margin-top: 3px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
+  .privacy-box p { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+  .privacy-box strong { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 0.2rem; color: var(--text); }
+
+  /* ── HOME PAGE ── */
+  .home-wrap { padding: 3.5rem 3rem 0; }
+  .home-welcome h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; margin-bottom: 0.3rem; }
+  .role-pill {
+    display: inline-flex; align-items: center;
+    background: var(--teal-dim); border: 1px solid rgba(45,212,167,0.25);
+    color: var(--teal); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-right: 0.5rem;
+  }
+  .home-subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+  .home-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.2rem; margin: 2rem 0; }
+  .home-card {
+    border-radius: var(--radius); padding: 1.8rem; position: relative;
+    overflow: hidden; cursor: pointer; transition: all var(--transition);
+  }
+  .home-card:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  .home-card-red { background: linear-gradient(135deg, #b83a3a, var(--red)); }
+  .home-card-teal { background: linear-gradient(135deg, #0b4236, #1e8a6a); }
+  .home-card-neutral { background: var(--bg-card); border: 1px solid var(--border); }
+  .hc-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; font-size: 1.2rem; }
+  .home-card-neutral .hc-icon { background: var(--teal-dim); color: var(--teal); }
+  .home-card h3 { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 0.3rem; }
+  .home-card-neutral h3 { color: var(--text); }
+  .home-card p { font-size: 0.82rem; color: rgba(255,255,255,0.72); }
+  .home-card-neutral p { color: var(--muted); }
+  .hc-bg { position: absolute; right: -12px; bottom: -12px; font-size: 5rem; opacity: 0.1; pointer-events: none; }
+  .impact-section { padding: 0 3rem 3rem; }
+  .impact-section h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 1.4rem; }
+  .impact-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+  .impact-stat h3 { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--teal); }
+  .impact-stat p { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ── PROFILE PAGE ── */
+  .profile-wrap { max-width: 700px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  .page-heading { text-align: center; margin-bottom: 2rem; }
+  .page-heading h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; margin-bottom: 0.4rem; }
+  .page-heading p { color: var(--muted); font-size: 0.9rem; }
+  .profile-user-bar { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; background: var(--input-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 1.8rem; }
+  .profile-user-bar .info { flex: 1; }
+  .profile-user-bar strong { display: block; font-weight: 700; }
+  .profile-user-bar span { font-size: 0.82rem; color: var(--muted); }
+  .verified { background: var(--teal-dim); border: 1px solid rgba(45,212,167,0.3); color: var(--teal); font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+  .role-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.8rem; }
+  .role-card {
+    border: 2px solid var(--input-border); border-radius: var(--radius-sm);
+    padding: 1rem; cursor: pointer; transition: all var(--transition);
+    background: var(--input-bg);
+  }
+  .role-card.active { border-color: var(--teal); background: var(--teal-dim); }
+  .role-card h4 { font-size: 0.88rem; font-weight: 800; margin-bottom: 0.3rem; }
+  .role-card p { font-size: 0.76rem; color: var(--muted); }
+
+  /* ── REPORT MISSING ── */
+  .report-wrap { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  .emergency-bar-form {
+    background: rgba(224,82,82,0.08); border: 1px solid rgba(224,82,82,0.25);
+    border-radius: var(--radius-sm); padding: 1rem 1.2rem;
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.8rem;
+  }
+  .emg-icon { width: 38px; height: 38px; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; flex-shrink: 0; }
+  .emg-text strong { display: block; font-size: 0.9rem; font-weight: 700; color: var(--red); }
+  .emg-text span { font-size: 0.8rem; color: var(--muted); }
+  .form-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .form-actions .btn-ghost { flex: 1; }
+  .form-actions .btn-danger { flex: 2; }
+  .form-actions .btn-primary { flex: 2; }
+
+  /* ── VIEW CASES ── */
+  .cases-wrap { padding: 3rem; }
+  .cases-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; }
+  .cases-head h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; margin-bottom: 0.3rem; }
+  .cases-head p { color: var(--muted); font-size: 0.88rem; }
+  .view-toggle { display: flex; gap: 3px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
+  .vbtn { width: 32px; height: 32px; border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--muted); font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all var(--transition); }
+  .vbtn.active { background: var(--teal); color: #051a12; }
+  .cases-controls { display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; }
+  .search-wrap { flex: 1; min-width: 240px; position: relative; }
+  .search-wrap .si { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; }
+  .search-input {
+    width: 100%; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 0.75rem 1rem 0.75rem 2.5rem;
+    color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none;
+    transition: border-color var(--transition);
+  }
+  .search-input:focus { border-color: var(--teal); }
+  .filter-tabs { display: flex; gap: 0.4rem; }
+  .ftab {
+    background: none; border: 1px solid var(--border); border-radius: 999px;
+    padding: 0.45rem 1.1rem; font-family: inherit; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; color: var(--muted); transition: all var(--transition);
+  }
+  .ftab.active { background: var(--teal); border-color: var(--teal); color: #051a12; }
+  .cases-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+  .case-card {
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    position: relative; aspect-ratio: 3/4; background: var(--bg2);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), box-shadow 0.4s;
+  }
+  .case-card:hover { transform: translateY(-5px); box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+  .case-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .case-card:hover img { transform: scale(1.05); }
+  .case-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 1.8rem 1rem 1rem; background: linear-gradient(transparent, rgba(5,8,10,0.95)); }
+  .case-badge { position: absolute; top: 0.8rem; right: 0.8rem; padding: 3px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; }
+  .badge-urgent { background: var(--red); color: #fff; }
+  .badge-found { background: var(--teal); color: #051a12; }
+  .case-name { font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.2rem; }
+  .case-info { font-size: 0.75rem; color: rgba(255,255,255,0.65); }
+  .case-loc { font-size: 0.7rem; color: rgba(255,255,255,0.5); margin-top: 0.3rem; }
+
+  /* ── ABOUT ── */
+  .about-wrap { max-width: 920px; margin: 0 auto; padding: 3rem 2rem 4rem; }
+  .values-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 3rem; }
+  .val-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; transition: all var(--transition); }
+  .val-card:hover { border-color: rgba(45,212,167,0.3); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .val-icon { font-size: 1.8rem; margin-bottom: 0.8rem; }
+  .val-card h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .val-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+  /* ── FOOTER ── */
+  .app-footer {
+    background: var(--bg-card); border-top: 1px solid var(--border);
+    padding: 3rem; display: grid; grid-template-columns: 1.5fr 1fr 1.2fr 1.2fr; gap: 2rem;
+    position: relative; z-index: 1;
+  }
+  .af-brand .af-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .af-brand .af-name em { color: var(--teal); font-style: italic; }
+  .af-brand p { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
+  .af-col h5 { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; }
+  .af-col a { display: block; font-size: 0.82rem; color: var(--muted); text-decoration: none; margin-bottom: 0.5rem; cursor: pointer; transition: color var(--transition); opacity: 0.7; }
+  .af-col a:hover { color: var(--teal); opacity: 1; }
+  .af-emergency { background: rgba(224,82,82,0.07); border: 1px solid rgba(224,82,82,0.15); border-radius: 8px; padding: 0.8rem; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+  .af-footer-bottom { background: var(--bg-card); border-top: 1px solid var(--border); padding: 1rem 3rem; display: flex; justify-content: flex-end; gap: 1.5rem; position: relative; z-index: 1; }
+  .af-footer-bottom a { font-size: 0.76rem; color: var(--muted); text-decoration: none; cursor: pointer; opacity: 0.6; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+    background: var(--teal); color: #051a12; padding: 0.9rem 1.5rem;
+    border-radius: var(--radius-sm); font-weight: 700; font-size: 0.88rem;
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 8px 28px var(--teal-glow);
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+  .fade-up { animation: fadeUp 0.5s cubic-bezier(0.4,0,0.2,1) both; }
+  .fd1 { animation-delay: 0.07s; }
+  .fd2 { animation-delay: 0.14s; }
+  .fd3 { animation-delay: 0.21s; }
+  .fd4 { animation-delay: 0.28s; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(45,212,167,0.25); border-radius: 999px; }
+
+  @media(max-width:860px){
+    .home-cards{grid-template-columns:1fr;}
+    .cases-grid{grid-template-columns:repeat(2,1fr);}
+    .form-row{grid-template-columns:1fr;}
+    .auth-box{grid-template-columns:1fr;}
+    .auth-left{display:none;}
+    .values-grid{grid-template-columns:1fr;}
+    .role-cards{grid-template-columns:1fr;}
+    .impact-grid{grid-template-columns:1fr 1fr;}
+    .app-footer{grid-template-columns:1fr 1fr;}
+    .cases-wrap,.home-wrap,.impact-section{padding-left:1.5rem;padding-right:1.5rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════
+     AUTH THEME BTN
+══════════════════════════ -->
+<button id="authThemeBtn" onclick="toggleTheme()">🌙 / ☀️</button>
+
+<!-- ══════════════════════════
+     AUTH SCREEN
+══════════════════════════ -->
+<div id="authScreen">
+  <div class="auth-box">
+    <div class="auth-left">
+      <div class="auth-logo">Lost <em>Souls</em></div>
+      <p>A gentle, community-driven space built on empathy and awareness. We help people notice one another, guide those who feel unseen, and create moments of connection in a fast-moving world.</p>
+      <p>Here, technology exists only to support humanity — never to replace it.</p>
+      <div class="auth-stat">
+        <div class="auth-stat-item"><strong>856+</strong><span>Reunited</span></div>
+        <div class="auth-stat-item"><strong>1,240</strong><span>Active Cases</span></div>
+        <div class="auth-stat-item"><strong>12k+</strong><span>Scouts</span></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" onclick="switchTab('signup')">Signup</button>
+      </div>
+
+      <!-- Login -->
+      <div class="auth-form active" id="loginForm">
+        <div class="auth-title">Welcome Back</div>
+        <input class="auth-input" type="email" placeholder="Email Address" id="loginEmail">
+        <input class="auth-input" type="password" placeholder="Password" id="loginPass">
+        <button class="auth-btn" onclick="doLogin()">Login</button>
+        <p class="auth-hint">A safe space for the community</p>
+      </div>
+
+      <!-- Signup -->
+      <div class="auth-form" id="signupForm">
+        <div class="auth-title">Become Part of Us</div>
+        <input class="auth-input" type="text" placeholder="Full Name" id="signupName">
+        <input class="auth-input" type="email" placeholder="Email Address" id="signupEmail">
+        <input class="auth-input" type="password" placeholder="Create Password" id="signupPass">
+        <input class="auth-input" type="password" placeholder="Confirm Password" id="signupConfirm">
+        <button class="auth-btn" onclick="doSignup()">Create Account</button>
+        <p class="auth-hint">UI demo · Stored in browser</p>
+      </div>
+
+      <div class="auth-back"><a href="index.html">← Back to homepage</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     APP
+══════════════════════════ -->
+<div id="app">
+  <div class="page-bg"></div>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo" onclick="navigate('home')">Lost <em>Souls</em></div>
+    <ul class="nav-links">
+      <li><a id="nl-home" onclick="navigate('home')">Home</a></li>
+      <li><a id="nl-report-missing" onclick="navigate('report-missing')">Report Missing</a></li>
+      <li><a id="nl-report-found" onclick="navigate('report-found')">Report Found</a></li>
+      <li><a id="nl-view-cases" onclick="navigate('view-cases')">View Cases</a></li>
+      <li><a id="nl-about" onclick="navigate('about')">About</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="nav-user">
+        <div class="avatar" id="navAv">h</div>
+        <span id="navName">hruthika</span>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme" id="themeBtn">🌙</button>
+    </div>
+  </nav>
+
+  <div class="page-content">
+
+    <!-- ── HOME ── -->
+    <div class="inner-page active" id="pg-home">
+      <div class="home-wrap">
+        <div class="home-welcome fade-up">
+          <h1>Welcome back, <span id="heroName">hruthika</span></h1>
+          <div><span class="role-pill">USER</span><span class="home-subtitle">Dashboard Overview</span></div>
+        </div>
+        <div class="home-cards">
+          <div class="home-card home-card-red fade-up fd1" onclick="navigate('report-missing')">
+            <div class="hc-icon">➕</div>
+            <h3>Report Missing</h3>
+            <p>Urgent? File a report immediately.</p>
+            <div class="hc-bg">📊</div>
+          </div>
+          <div class="home-card home-card-teal fade-up fd2" onclick="navigate('report-found')">
+            <div class="hc-icon">🔍</div>
+            <h3>Report Found</h3>
+            <p>Help reunite someone you found.</p>
+            <div class="hc-bg">🔍</div>
+          </div>
+          <div class="home-card home-card-neutral fade-up fd3" onclick="navigate('view-cases')">
+            <div class="hc-icon">📄</div>
+            <h3>View Cases</h3>
+            <p>Browse the active directory.</p>
+            <div class="hc-bg">📁</div>
+          </div>
+        </div>
+      </div>
+      <div class="impact-section fade-up fd4">
+        <h2>Community Impact</h2>
+        <div class="impact-grid">
+          <div class="impact-stat"><h3><span data-target="1240">1,240</span>+</h3><p>Active Cases</p></div>
+          <div class="impact-stat"><h3><span data-target="856">856</span></h3><p>Found & Reunited</p></div>
+          <div class="impact-stat"><h3><span data-target="12">12</span>k+</h3><p>Community Scouts</p></div>
+          <div class="impact-stat"><h3><span data-target="45">45</span></h3><p>Partner NGOs</p></div>
+        </div>
+      </div>
+      <div id="footer-home"></div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div class="inner-page" id="pg-profile">
+      <div class="profile-wrap">
+        <div class="card" style="padding:2.5rem;">
+          <div class="page-heading">
+            <h1>Complete Your Profile</h1>
+            <p>Help us verify your identity to keep the community safe.</p>
+          </div>
+          <div class="profile-user-bar">
+            <div class="avatar" style="width:46px;height:46px;font-size:1.1rem;" id="profAv">h</div>
+            <div class="info">
+              <strong id="profName">hruthika</strong>
+              <span id="profEmail">hruthika@gmail.com</span>
+            </div>
+            <span class="verified">✓ Verified Email</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Phone Number <span class="req">*</span></label><input class="form-input" type="tel" placeholder="+1 (555) 000-0000"></div>
+            <div class="form-group"><label>Age <span class="req">*</span></label><input class="form-input" type="number" placeholder="e.g. 28"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>City <span class="req">*</span></label><input class="form-input" placeholder="e.g. New York"></div>
+            <div class="form-group"><label>State <span class="req">*</span></label><input class="form-input" placeholder="e.g. NY"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:1.2rem;">
+            <label>Select Your Role</label>
+            <div class="role-cards">
+              <div class="role-card active" onclick="pickRole(this)"><h4>Public User ✓</h4><p>I want to report or view cases.</p></div>
+              <div class="role-card" onclick="pickRole(this)"><h4>Volunteer</h4><p>I can help search & distribute flyers.</p></div>
+              <div class="role-card" onclick="pickRole(this)"><h4>NGO / Org</h4><p>We represent an official organization.</p></div>
+            </div>
+          </div>
+          <div class="privacy-box" style="margin-bottom:1.5rem;">
+            <input type="checkbox" id="privacyChk">
+            <div><strong>🛡️ Privacy & Responsibility</strong><p>I agree to use the Lost Souls platform responsibly. I verify that the information provided is accurate and I consent to the privacy policy.</p></div>
+          </div>
+          <button class="btn-primary" onclick="completeProfile()">Complete Setup</button>
+        </div>
+      </div>
+      <div id="footer-profile"></div>
+    </div>
+
+    <!-- ── REPORT MISSING ── -->
+    <div class="inner-page" id="pg-report-missing">
+      <div class="report-wrap">
+        <div class="page-heading fade-up">
+          <h1 style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;">Report Missing Person</h1>
+          <p style="color:var(--muted);max-width:600px;margin:0.5rem auto 0;">Please provide as much detail as possible. Accurate information is critical for rapid identification and recovery.</p>
+        </div>
+        <div class="emergency-bar-form fade-up fd1">
+          <div class="emg-icon">⚠️</div>
+          <div class="emg-text"><strong>Is this an immediate emergency?</strong><span>Mark urgent if life is in imminent danger.</span></div>
+          <div class="toggle" id="urgentToggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="card" style="padding:2rem;" class="fade-up fd2">
+          <div class="section-divider">Missing Person Details</div>
+          <div class="form-row">
+            <div class="form-group"><label>Full Name <span class="req">*</span></label><input class="form-input" placeholder="e.g. John Doe"></div>
+            <div class="form-group"><label>Age <span class="req">*</span></label><input class="form-input" type="number" placeholder="e.g. 25"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Gender <span class="req">*</span></label>
+              <select class="form-select"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option></select>
+            </div>
+            <div class="form-group"><label>Relationship to Person <span class="req">*</span></label><input class="form-input" placeholder="e.g. Mother, Brother, Friend"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Height (Approx)</label><input class="form-input" placeholder="e.g. 5 ft 9 in"></div>
+            <div class="form-group"><label>Weight (Approx)</label><input class="form-input" placeholder="e.g. 160 lbs"></div>
+          </div>
+          <div class="form-group"><label>Distinguishing Marks / Physical Description <span class="req">*</span></label><textarea class="form-textarea" placeholder="Scars, tattoos, clothing last worn, hair color, eye color..."></textarea></div>
+
+          <div class="section-divider" style="margin-top:1.5rem;">Last Known Location</div>
+          <div class="form-row">
+            <div class="form-group"><label>City / Area <span class="req">*</span></label><input class="form-input" placeholder="e.g. Brooklyn"></div>
+            <div class="form-group"><label>State <span class="req">*</span></label><input class="form-input" placeholder="e.g. NY"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Date Last Seen <span class="req">*</span></label><input class="form-input" type="date"></div>
+            <div class="form-group"><label>Time Last Seen</label><input class="form-input" type="time"></div>
+          </div>
+
+          <div class="section-divider" style="margin-top:1.5rem;">Upload Photo</div>
+          <div class="upload-zone" onclick="document.getElementById('mpPhoto').click()">
+            <div class="upload-icon">📷</div>
+            <strong>Click to upload a clear photo</strong>
+            <span>JPG, PNG up to 5MB</span>
+            <input type="file" id="mpPhoto" accept="image/*" style="display:none" onchange="photoUploaded(this,'mpPhotoLabel')">
+          </div>
+          <p id="mpPhotoLabel" style="font-size:0.8rem;color:var(--teal);margin-top:0.5rem;display:none;"></p>
+
+          <div class="section-divider" style="margin-top:1.5rem;">Your Contact Info</div>
+          <div class="form-row">
+            <div class="form-group"><label>Your Name <span class="req">*</span></label><input class="form-input" placeholder="Full Name"></div>
+            <div class="form-group"><label>Email Address <span class="req">*</span></label><input class="form-input" type="email" placeholder="example@email.com"></div>
+          </div>
+          <div class="form-group"><label>Phone Number <span class="req">*</span></label><input class="form-input" type="tel" placeholder="+1 (555) 000-0000"></div>
+          <div class="form-actions">
+            <button class="btn-ghost" onclick="navigate('home')">Cancel</button>
+            <button class="btn-danger" onclick="submitReport('missing')">Submit Report</button>
+          </div>
+        </div>
+      </div>
+      <div id="footer-rm"></div>
+    </div>
+
+    <!-- ── REPORT FOUND ── -->
+    <div class="inner-page" id="pg-report-found">
+      <div class="report-wrap">
+        <div class="page-heading fade-up">
+          <h1 style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;">Report Found Person</h1>
+          <p style="color:var(--muted);max-width:600px;margin:0.5rem auto 0;">If you have found someone who appears lost, disoriented, or unable to identify themselves, please report it here.</p>
+        </div>
+        <div class="card fade-up fd1" style="padding:2rem;">
+          <div class="section-divider">Sighting Details</div>
+          <div class="form-row">
+            <div class="form-group"><label>Current Condition <span class="req">*</span></label>
+              <select class="form-select"><option value="">Select Condition</option><option>Safe & Stable</option><option>Confused / Disoriented</option><option>Injured</option><option>Needs Immediate Help</option></select>
+            </div>
+            <div class="form-group"><label>Location Found <span class="req">*</span></label><input class="form-input" placeholder="Exact address or landmark"></div>
+          </div>
+          <div class="form-group"><label>Description of Person <span class="req">*</span></label><textarea class="form-textarea" placeholder="Approx age, clothing, gender, physical features..."></textarea></div>
+          <div class="form-group"><label>Current Situation <span class="req">*</span></label><textarea class="form-textarea" placeholder="Is the person with you? Are authorities called?"></textarea></div>
+
+          <div class="section-divider" style="margin-top:1.5rem;">Photo Evidence</div>
+          <div class="upload-zone" onclick="document.getElementById('fpPhoto').click()">
+            <div class="upload-icon">📷</div>
+            <strong>Take or upload a photo</strong>
+            <span>Helps in quick identification</span>
+            <input type="file" id="fpPhoto" accept="image/*" style="display:none" onchange="photoUploaded(this,'fpPhotoLabel')">
+          </div>
+          <p id="fpPhotoLabel" style="font-size:0.8rem;color:var(--teal);margin-top:0.5rem;display:none;"></p>
+
+          <div class="section-divider" style="margin-top:1.5rem;">Your Contact Info</div>
+          <div class="form-row">
+            <div class="form-group"><label>Your Name <span class="req">*</span></label><input class="form-input" placeholder="Full Name"></div>
+            <div class="form-group"><label>Phone Number <span class="req">*</span></label><input class="form-input" type="tel" placeholder="(Required for verification)"></div>
+          </div>
+          <div class="privacy-box" style="margin-top:1rem;margin-bottom:1rem;">
+            <input type="checkbox" id="foundConfirm">
+            <div><p>I confirm that this is a genuine report. I am willing to be contacted by authorities regarding this sighting.</p></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-ghost" onclick="navigate('home')">Cancel</button>
+            <button class="btn-primary" style="flex:2;" onclick="submitReport('found')">Submit Sighting</button>
+          </div>
+        </div>
+      </div>
+      <div id="footer-rf"></div>
+    </div>
+
+    <!-- ── VIEW CASES ── -->
+    <div class="inner-page" id="pg-view-cases">
+      <div class="cases-wrap">
+        <div class="cases-head fade-up">
+          <div>
+            <h1>Missing Cases Directory</h1>
+            <p>Help us bring them home. Every pair of eyes counts.</p>
+          </div>
+          <div class="view-toggle">
+            <button class="vbtn active" onclick="setView('grid',this)" title="Grid view">⊞</button>
+            <button class="vbtn" onclick="setView('list',this)" title="List view">≡</button>
+          </div>
+        </div>
+        <div class="cases-controls fade-up fd1">
+          <div class="search-wrap">
+            <span class="si">🔍</span>
+            <input class="search-input" placeholder="Search by name or location..." oninput="filterCases(this.value)">
+          </div>
+          <div class="filter-tabs">
+            <button class="ftab active" onclick="filterStatus('all',this)">All Cases</button>
+            <button class="ftab" onclick="filterStatus('missing',this)">Missing</button>
+            <button class="ftab" onclick="filterStatus('found',this)">Found</button>
+          </div>
+        </div>
+        <div id="casesGrid" class="cases-grid fade-up fd2"></div>
+      </div>
+      <div id="footer-vc"></div>
+    </div>
+
+    <!-- ── ABOUT ── -->
+    <div class="inner-page" id="pg-about">
+      <div class="about-wrap">
+        <div class="page-heading fade-up" style="margin-bottom:0;">
+          <h1 style="font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;">Our Mission</h1>
+          <p style="color:var(--muted);max-width:600px;margin:0.8rem auto 0;font-size:0.95rem;line-height:1.7;">Lost Souls exists to bridge the gap between initial disappearance and official response. By empowering communities with a centralized, verified platform, we turn every citizen into a beacon of hope.</p>
+        </div>
+        <div class="values-grid fade-up fd1">
+          <div class="val-card"><div class="val-icon">♥</div><h3>Compassion First</h3><p>We treat every case with the dignity and urgency it deserves. Behind every report is a human life and a waiting family.</p></div>
+          <div class="val-card"><div class="val-icon">🛡️</div><h3>Verified Integrity</h3><p>We work directly with NGOs and law enforcement to verify reports, ensuring resources are directed where they are needed most.</p></div>
+          <div class="val-card"><div class="val-icon">🔒</div><h3>Privacy & Ethics</h3><p>Sensitive data is protected. We only share public-safe information while keeping critical details secure for authorities.</p></div>
+          <div class="val-card"><div class="val-icon">👁️</div><h3>Community Watch</h3><p>Technology connects us, but people find people. Our network of 'Community Scouts' is our greatest asset.</p></div>
+        </div>
+      </div>
+      <div id="footer-about"></div>
+    </div>
+
+  </div><!-- /page-content -->
+</div><!-- /#app -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ── DATA
+const CASES = [
+  {id:1,name:'Sarah Jenkins',age:24,gender:'Female',location:'Brooklyn, NY',status:'urgent',img:'https://images.unsplash.com/photo-1494790108755-2616b612b5c5?w=400&q=80'},
+  {id:2,name:'Michael Chen',age:12,gender:'Male',location:'San Francisco, CA',status:'urgent',img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80'},
+  {id:3,name:'Emily Davis',age:68,gender:'Female',location:'Austin, TX',status:'missing',img:'https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=400&q=80'},
+  {id:4,name:'James Wilson',age:35,gender:'Male',location:'Chicago, IL',status:'found',img:'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80'},
+  {id:5,name:'Aisha Patel',age:19,gender:'Female',location:'Dallas, TX',status:'missing',img:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80'},
+  {id:6,name:'Robert Kwon',age:52,gender:'Male',location:'Seattle, WA',status:'urgent',img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80'},
+  {id:7,name:'Maria Santos',age:8,gender:'Female',location:'Miami, FL',status:'urgent',img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&q=80'},
+  {id:8,name:'David Okafor',age:41,gender:'Male',location:'Atlanta, GA',status:'found',img:'https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=400&q=80'},
+];
+let currentFilter='all', currentView='grid', currentUser=null;
+
+// ── THEME
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  const btn=document.getElementById('themeBtn');
+  if(btn) btn.textContent=isDark?'🌙':'☀️';
+}
+
+// ── AUTH
+function switchTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+  if(tab==='login'){
+    document.querySelectorAll('.auth-tab')[0].classList.add('active');
+    document.getElementById('loginForm').classList.add('active');
+  } else {
+    document.querySelectorAll('.auth-tab')[1].classList.add('active');
+    document.getElementById('signupForm').classList.add('active');
+  }
+}
+
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  if(!email||!pass){showToast('⚠️ Please fill all fields');return;}
+  const name=email.split('@')[0];
+  loginUser(name,email,false);
+}
+
+function doSignup(){
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const pass=document.getElementById('signupPass').value;
+  const confirm=document.getElementById('signupConfirm').value;
+  if(!name||!email||!pass||!confirm){showToast('⚠️ Please fill all fields');return;}
+  if(pass!==confirm){showToast('⚠️ Passwords do not match');return;}
+  loginUser(name,email,true);
+}
+
+function loginUser(name,email,isNew){
+  currentUser={name,email};
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('authThemeBtn').style.display='none';
+  document.getElementById('app').style.display='block';
+  // Update UI refs
+  document.getElementById('navAv').textContent=name[0].toLowerCase();
+  document.getElementById('navName').textContent=name;
+  document.getElementById('heroName').textContent=name;
+  const pa=document.getElementById('profAv');
+  if(pa){pa.textContent=name[0].toLowerCase();}
+  document.getElementById('profName').textContent=name;
+  document.getElementById('profEmail').textContent=email;
+  injectFooters();
+  renderCases();
+  if(isNew) navigate('profile');
+  else {
+    navigate('home');
+    runCounters();
+  }
+}
+
+// ── PROFILE
+function pickRole(card){
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('active'));
+  card.classList.add('active');
+}
+function completeProfile(){
+  navigate('home');
+  runCounters();
+  showToast('✓ Profile complete! Welcome to Lost Souls 🌿');
+}
+
+// ── NAVIGATION
+function navigate(page){
+  document.querySelectorAll('.inner-page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById('pg-'+page);
+  if(pg){
+    pg.classList.add('active');
+    // re-trigger animations
+    pg.querySelectorAll('.fade-up').forEach(el=>{
+      el.style.animation='none';el.offsetHeight;el.style.animation='';
+    });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const nl=document.getElementById('nl-'+page);
+  if(nl) nl.classList.add('active');
+  if(page==='view-cases') renderCases();
+}
+
+// ── CASES
+function renderCases(filter=currentFilter,search=''){
+  const grid=document.getElementById('casesGrid');
+  if(!grid)return;
+  let data=CASES;
+  if(filter==='found') data=data.filter(c=>c.status==='found');
+  else if(filter==='missing') data=data.filter(c=>c.status!=='found');
+  if(search) data=data.filter(c=>c.name.toLowerCase().includes(search.toLowerCase())||c.location.toLowerCase().includes(search.toLowerCase()));
+
+  if(currentView==='grid'){
+    grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;';
+  } else {
+    grid.style.cssText='display:flex;flex-direction:column;gap:0.7rem;';
+  }
+
+  grid.innerHTML=data.map(c=>{
+    const badge=c.status==='urgent'?'<span class="case-badge badge-urgent">URGENT</span>':c.status==='found'?'<span class="case-badge badge-found">FOUND</span>':'';
+    if(currentView==='list'){
+      return `<div style="display:flex;align-items:center;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all 0.28s;height:72px;" onmouseenter="this.style.borderColor='rgba(45,212,167,0.3)'" onmouseleave="this.style.borderColor='var(--border)'">
+        <img src="${c.img}" style="width:60px;height:72px;object-fit:cover;">
+        <div style="padding:0 1rem;flex:1;">
+          <strong style="font-size:0.92rem;color:var(--text);">${c.name}</strong>
+          <p style="font-size:0.76rem;color:var(--muted);">${c.age} yrs • ${c.gender} • ${c.location}</p>
+        </div>
+        ${badge}
+      </div>`;
+    }
+    return `<div class="case-card">
+      <img src="${c.img}" alt="${c.name}" loading="lazy">
+      ${badge}
+      <div class="case-overlay">
+        <div class="case-name">${c.name}</div>
+        <div class="case-info">${c.age} years old • ${c.gender}</div>
+        <div class="case-loc">📍 ${c.location}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterStatus(status,btn){
+  currentFilter=status;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderCases(status,document.querySelector('.search-input')?.value||'');
+}
+
+function filterCases(search){
+  renderCases(currentFilter,search);
+}
+
+function setView(view,btn){
+  currentView=view;
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCases(currentFilter);
+}
+
+// ── FORMS
+function submitReport(type){
+  showToast(type==='missing'?'✓ Missing person report submitted!':'✓ Found person sighting submitted!');
+  setTimeout(()=>navigate('home'),1300);
+}
+
+function photoUploaded(input,labelId){
+  if(input.files&&input.files[0]){
+    const lbl=document.getElementById(labelId);
+    if(lbl){lbl.textContent='✓ '+input.files[0].name;lbl.style.display='block';}
+  }
+}
+
+// ── COUNTERS
+function runCounters(){
+  document.querySelectorAll('.impact-stat span[data-target]').forEach(el=>{
+    const target=parseInt(el.dataset.target);
+    const duration=1600;
+    const step=target/(duration/16);
+    let cur=0;
+    const timer=setInterval(()=>{
+      cur+=step;
+      if(cur>=target){cur=target;clearInterval(timer);}
+      el.textContent=Math.floor(cur).toLocaleString();
+    },16);
+  });
+}
+
+// ── TOAST
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── FOOTER
+function getFooter(){
+  return `<footer class="app-footer">
+    <div class="af-brand">
+      <div class="af-name">Lost <em>Souls</em></div>
+      <p>A community-driven platform dedicated to reuniting families. Technology for humanity.</p>
+    </div>
+    <div class="af-col">
+      <h5>Quick Links</h5>
+      <a onclick="navigate('report-missing')">Report Missing</a>
+      <a onclick="navigate('report-found')">Report Found</a>
+      <a onclick="navigate('view-cases')">View Cases</a>
+      <a onclick="navigate('about')">About Us</a>
+    </div>
+    <div class="af-col">
+      <h5>Contact</h5>
+      <a>✉️ help@lostsouls.org</a>
+      <a>📞 +1 (800) 123-4567</a>
+      <a>📍 New York, NY</a>
+    </div>
+    <div class="af-col">
+      <h5>Emergency</h5>
+      <div class="af-emergency">If this is an immediate emergency, please contact your local authorities or call 911 immediately.</div>
+    </div>
+  </footer>
+  <div class="af-footer-bottom">
+    <a>Privacy Policy</a>
+    <a>Terms of Use</a>
+  </div>`;
+}
+
+function injectFooters(){
+  ['home','profile','rm','rf','vc','about'].forEach(id=>{
+    const el=document.getElementById('footer-'+id);
+    if(el) el.innerHTML=getFooter();
+  });
+}
+
+// ── AUTO LOGIN if URL has ?tab=signup
+const urlParams=new URLSearchParams(window.location.search);
+if(urlParams.get('tab')==='signup') switchTab('signup');
+</script>
+</body>
+</html>
